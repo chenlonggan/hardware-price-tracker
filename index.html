@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>全球硬體報價追蹤</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="硬體報價追蹤">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+  <link id="apple-icon" rel="apple-touch-icon" sizes="512x512" href="">
+  <link id="favicon" rel="icon" type="image/png" href="">
+  <link id="manifest-link" rel="manifest" href="">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --dark: #0f172a;
+      --up: #dc2626;
+      --up-bg: #fef2f2;
+      --down: #16a34a;
+      --down-bg: #f0fdf4;
+      --flat: #475569;
+      --flat-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: 32px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--dark);
+      color: #ffffff;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: #94a3b8; margin: 0; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn-top {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: #ffffff;
+      font-size: 12px; font-weight: 600;
+      padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .btn-top.primary { background: #2563eb; border-color: #3b82f6; }
+    .btn-top:active { transform: scale(0.97); }
+    .container { padding: 14px 14px 0; }
+    .status-banner {
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+      border-radius: 12px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .status-banner.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .field-label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      flex: 1 1 auto; min-width: 70px; text-align: center;
+      padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #ffffff; color: #334155; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .pill.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .pill.dark-active.active { background: var(--dark); border-color: var(--dark); color: #ffffff; }
+    .category-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .cat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 118px;
+    }
+    .cat-card:active { transform: scale(0.98); border-color: var(--primary); }
+    .cat-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: var(--primary-light); color: var(--primary);
+      margin-bottom: 8px; width: fit-content;
+    }
+    .cat-title { font-size: 16px; font-weight: 800; color: var(--text); margin: 0 0 4px; }
+    .cat-desc { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+    .cat-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--primary); font-weight: 700;
+      border-top: 1px solid #f1f5f9; padding-top: 8px;
+    }
+    .back-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .btn-back {
+      border: 1px solid var(--border); background: #ffffff; color: var(--text);
+      border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .section-title { font-size: 15px; font-weight: 800; margin: 0 0 10px; }
+    .quote-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 10px; cursor: pointer;
+    }
+    .quote-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .cap-badge { font-size: 12px; font-weight: 800; color: var(--primary); background: var(--primary-light); padding: 3px 9px; border-radius: 8px; }
+    .live-badge { font-size: 10px; font-weight: 800; color: #047857; background: #d1fae5; padding: 2px 6px; border-radius: 6px; margin-left: 4px; }
+    .chg-badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px; }
+    .chg-up { color: var(--up); background: var(--up-bg); }
+    .chg-down { color: var(--down); background: var(--down-bg); }
+    .chg-flat { color: var(--flat); background: var(--flat-bg); }
+    .quote-name { font-size: 15px; font-weight: 800; margin: 0 0 2px; }
+    .quote-spec { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+    .price-box {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      background: #f8fafc; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px;
+    }
+    .price-label { font-size: 11px; color: var(--muted); display: block; }
+    .price-main { font-size: 20px; font-weight: 800; color: var(--text); }
+    .price-twd { font-size: 15px; font-weight: 800; color: var(--primary); text-align: right; }
+    .compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .compare-cell { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; text-align: center; }
+    .compare-cell.lowest { background: #f0fdf4; border-color: #86efac; }
+    .lowest-tag { display: inline-block; font-size: 10px; font-weight: 800; color: #15803d; background: #dcfce7; padding: 1px 6px; border-radius: 999px; margin-bottom: 3px; }
+    .quote-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); padding-top: 6px; border-top: 1px solid #f1f5f9; }
+    .trend-link { color: var(--primary); font-weight: 700; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .stat-lbl { font-size: 11px; color: var(--muted); display: block; }
+    .stat-val { font-size: 15px; font-weight: 800; color: var(--text); }
+    .chart-wrap { width: 100%; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px 6px; margin-bottom: 10px; touch-action: pan-y; }
+    .chart-tooltip { background: #0f172a; color: #ffffff; border-radius: 10px; padding: 8px 12px; font-size: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .legend-row { display: flex; gap: 12px; justify-content: center; font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+    table.hist-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.hist-table th, table.hist-table td { padding: 8px 6px; border-bottom: 1px solid #f1f5f9; text-align: right; }
+    table.hist-table th:first-child, table.hist-table td:first-child { text-align: left; }
+    table.hist-table th { color: var(--muted); font-weight: 700; background: #f8fafc; }
+    .btn-expand { width: 100%; margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; color: var(--primary); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .footer-note { font-size: 11px; color: var(--muted); padding: 10px 14px; line-height: 1.6; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #ffffff; border-radius: 16px; width: 100%; max-width: 420px; overflow: hidden; }
+    .modal-head { background: var(--dark); color: #ffffff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-close { background: rgba(255,255,255,0.15); border: none; color: #ffffff; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .modal-body { padding: 16px; max-height: 75vh; overflow-y: auto; }
+    .icon-preview-box { text-align: center; padding: 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; background: #f8fafc; }
+    .icon-preview-box img { width: 72px; height: 72px; border-radius: 16px; margin-bottom: 8px; }
+    .step-box { border-radius: 12px; padding: 12px; margin-bottom: 10px; font-size: 12px; }
+    .step-ios { background: #eff6ff; border: 1px solid #bfdbfe; }
+    .step-android { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .step-box h4 { margin: 0 0 6px; font-size: 13px; }
+    .step-box ol { margin: 0; padding-left: 18px; }
+    .btn-primary-full { width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--dark); color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+              <path d="M8 15l3-3 2 2 4-5"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">全球硬體報價追蹤</h1>
+            <p class="brand-sub" id="lastUpdated">正在讀取雲端報價...</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn-top" id="btnInstall">加入桌面</button>
+          <button class="btn-top primary" id="btnRefresh">重新同步</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="statusBanner" class="status-banner hidden"></div>
+
+      <section id="viewHome">
+        <div class="panel">
+          <label class="field-label">選擇目標市場</label>
+          <div class="pill-row" id="homeMarketPills"></div>
+        </div>
+        <div class="panel" style="padding: 12px 14px;">
+          <label class="field-label">選擇產品類別（點擊進入專屬報價）</label>
+          <div class="category-grid" id="categoryGrid"></div>
+        </div>
+      </section>
+
+      <section id="viewCategory" class="hidden">
+        <div class="back-bar">
+          <button class="btn-back" id="btnBackHome">← 返回總覽</button>
+          <div>
+            <div style="font-size:16px;font-weight:800;" id="catPageTitle"></div>
+            <div style="font-size:11px;color:var(--muted);" id="catPageSub"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <label class="field-label">切換市場</label>
+          <div class="pill-row" id="catMarketPills"></div>
+        </div>
+        <div class="panel">
+          <label class="field-label">篩選容量規格</label>
+          <div class="pill-row" id="capacityPills"></div>
+        </div>
+        <div class="panel">
+          <label class="field-label">價格顯示方式</label>
+          <div class="pill-row" id="currencyModePills"></div>
+        </div>
+        <h2 class="section-title" id="quoteListTitle">報價清單</h2>
+        <div id="quoteList"></div>
+      </section>
+
+      <section id="viewTrend" class="hidden">
+        <div class="back-bar">
+          <button class="btn-back" id="btnBackCategory">← 返回清單</button>
+          <div>
+            <div style="font-size:15px;font-weight:800;" id="trendTitle"></div>
+            <div style="font-size:11px;color:var(--muted);" id="trendSub"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <label class="field-label">選擇走勢檢視市場</label>
+          <div class="pill-row" id="trendMarketPills"></div>
+        </div>
+        <div class="panel">
+          <label class="field-label">近 30 天每日報價走勢（可滑動或點擊查價）</label>
+          <div class="chart-tooltip">
+            <span id="ttDate">日期</span>
+            <span id="ttValue" style="font-weight:800;">價格</span>
+          </div>
+          <div class="chart-wrap">
+            <svg id="trendSvg" viewBox="0 0 360 190" width="100%" height="190" style="display:block;overflow:visible;"></svg>
+            <div class="legend-row" id="chartLegend"></div>
+          </div>
+          <div class="stat-grid" id="trendStats"></div>
+        </div>
+        <div class="panel">
+          <label class="field-label">每日歷史報價明細</label>
+          <table class="hist-table">
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th id="thPrice">報價</th>
+                <th>新台幣參考</th>
+                <th>日漲跌</th>
+              </tr>
+            </thead>
+            <tbody id="histTableBody"></tbody>
+          </table>
+          <button class="btn-expand" id="btnToggleHistory">展開全部 30 天紀錄</button>
+        </div>
+      </section>
+
+      <div class="footer-note" id="rateFooter">
+        正在載入即時匯率基準...
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>加入手機主畫面</strong>
+        <button class="modal-close" id="btnCloseModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="icon-preview-box">
+          <img id="modalIconImg" alt="APP 圖示預覽">
+          <div style="font-size:15px;font-weight:800;">硬體報價追蹤</div>
+          <div style="font-size:11px;color:var(--muted);">加入桌面後，點開即為全螢幕獨立 APP 模式</div>
+        </div>
+        <div class="step-box step-ios">
+          <h4>iPhone（Safari 瀏覽器）</h4>
+          <ol>
+            <li>點底部中央的<strong>分享按鈕</strong>（方框向上箭頭）。</li>
+            <li>往下滑選擇<strong>「加入主畫面」</strong>，再點右上角「新增」。</li>
+          </ol>
+        </div>
+        <div class="step-box step-android">
+          <h4>Android（Chrome 瀏覽器）</h4>
+          <ol>
+            <li>點擊右上角的<strong>三個點選單</strong>。</li>
+            <li>選擇<strong>「加到主畫面」</strong>或<strong>「安裝應用程式」</strong>即可。</li>
+          </ol>
+        </div>
+        <button class="btn-primary-full" id="btnModalOk">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MARKET_META = {
+      CN: { name: '大陸', curr: 'CNY', sym: '¥', color: '#dc2626' },
+      JP: { name: '日本', curr: 'JPY', sym: '¥', color: '#2563eb' },
+      US: { name: '美國', curr: 'USD', sym: '$', color: '#16a34a' },
+      ALL: { name: '三地對比', curr: 'TWD', sym: 'NT$', color: '#0f172a' }
+    };
+
+    const CATEGORIES = [
+      { id: 'nand', name: 'NAND Wafer', tag: '上游晶圓', desc: 'TLC / QLC 晶圓現貨報價', capacities: ['256Gb', '512Gb', '1Tb'] },
+      { id: 'ufs', name: 'UFS', tag: '行動儲存', desc: 'UFS 3.1 / 4.0 嵌入式閃存', capacities: ['128GB', '256GB', '512GB', '1TB'] },
+      { id: 'emmc', name: 'eMMC', tag: '工控儲存', desc: 'eMMC 5.1 嵌入式模組', capacities: ['32GB', '64GB', '128GB'] },
+      { id: 'ssd', name: 'SSD', tag: '固態硬碟', desc: 'PCIe Gen4 / Gen5 消費級', capacities: ['512GB', '1TB', '2TB', '4TB'] },
+      { id: 'dram', name: 'DRAM', tag: '記憶體', desc: 'DDR4 / DDR5 顆粒與模組', capacities: ['16GB', '32GB', '64GB'] },
+      { id: 'gpu', name: '顯示卡 GPU', tag: '終端硬體', desc: '主流與旗艦獨立顯示卡', capacities: ['8GB', '12GB', '16GB', '24GB'] }
+    ];
+
+    const state = {
+      view: 'home',
+      market: 'CN',
+      catId: 'nand',
+      cap: 'ALL',
+      showTwd: true,
+      trendProductId: null,
+      trendMarket: 'CN',
+      expandHistory: false,
+      selectedDayIdx: 29,
+      rates: { CN: 4.46, JP: 0.215, US: 32.15, live: false },
+      dates: [],
+      products: []
+    };
+
+    async function loadCloudData() {
+      const banner = document.getElementById('statusBanner');
+      document.getElementById('lastUpdated').textContent = '同步雲端資料中...';
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('尚未找到 data.json');
+        const data = await res.json();
+        state.dates = data.dates || [];
+        state.rates = data.rates || state.rates;
+        state.products = data.products || [];
+        state.selectedDayIdx = Math.max(0, state.dates.length - 1);
+
+        document.getElementById('lastUpdated').textContent = `雲端更新：${data.updated_at || '剛更新'}`;
+        document.getElementById('rateFooter').textContent =
+          `每日台灣時間 08:00 自動更新。目前匯率基準：人民幣 CNY 1 ≈ TWD ${state.rates.CN}、日圓 JPY 1 ≈ TWD ${state.rates.JP}、美元 USD 1 ≈ TWD ${state.rates.US}（${state.rates.live ? '已同步即時匯率' : '備用匯率'}）。`;
+
+        banner.className = 'status-banner';
+        banner.innerHTML = `<span>已連線雲端資料庫（共 ${state.products.length} 項規格）</span><strong>${state.rates.live ? '即時匯率 ✓' : '離線匯率'}</strong>`;
+        banner.classList.remove('hidden');
+        render();
+      } catch (err) {
+        document.getElementById('lastUpdated').textContent = '讀取失敗';
+        banner.className = 'status-banner error';
+        banner.textContent = '無法讀取 data.json，請確認 GitHub Actions 已亮綠燈執行成功。';
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function fmtNum(val, curr) {
+      if (curr === 'TWD' || curr === 'JPY') return Math.round(val).toLocaleString('en-US');
+      return val < 100 ? val.toFixed(2) : val.toLocaleString('en-US', { minimumFractionDigits: val % 1 ? 1 : 0, maximumFractionDigits: 2 });
+    }
+
+    function getLatest(p, m) {
+      const arr = p.history[m];
+      const cur = arr[arr.length - 1];
+      const prev = arr.length > 1 ? arr[arr.length - 2] : cur;
+      const pct = prev ? ((cur - prev) / prev) * 100 : 0;
+      return { cur, prev, pct, twd: Math.round(cur * state.rates[m]) };
+    }
+
+    function renderBadge(pct) {
+      if (pct > 0.05) return `<span class="chg-badge chg-up">▲ +${pct.toFixed(1)}%</span>`;
+      if (pct < -0.05) return `<span class="chg-badge chg-down">▼ ${pct.toFixed(1)}%</span>`;
+      return `<span class="chg-badge chg-flat">● 0.0%</span>`;
+    }
+
+    function renderMarketPills(containerId, currentVal, onSelect) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      ['CN', 'JP', 'US', 'ALL'].forEach(m => {
+        const btn = document.createElement('button');
+        btn.className = 'pill' + (currentVal === m ? ' active' : '');
+        btn.textContent = MARKET_META[m].name;
+        btn.onclick = () => onSelect(m);
+        el.appendChild(btn);
+      });
+    }
+
+    function renderHome() {
+      renderMarketPills('homeMarketPills', state.market, m => { state.market = m; renderHome(); });
+      const grid = document.getElementById('categoryGrid');
+      grid.innerHTML = '';
+      CATEGORIES.forEach(c => {
+        const count = state.products.filter(p => p.cat === c.id).length;
+        const card = document.createElement('button');
+        card.className = 'cat-card';
+        card.innerHTML = `
+          <div>
+            <span class="cat-tag">${c.tag}</span>
+            <h3 class="cat-title">${c.name}</h3>
+            <p class="cat-desc">${c.desc}</p>
+          </div>
+          <div class="cat-foot"><span>${count} 項規格</span><span>查看報價 ›</span></div>
+        `;
+        card.onclick = () => { state.catId = c.id; state.cap = 'ALL'; state.view = 'category'; render(); window.scrollTo(0, 0); };
+        grid.appendChild(card);
+      });
+    }
+
+    function renderCategory() {
+      const cat = CATEGORIES.find(c => c.id === state.catId);
+      document.getElementById('catPageTitle').textContent = cat.name;
+      document.getElementById('catPageSub').textContent = cat.desc;
+      renderMarketPills('catMarketPills', state.market, m => { state.market = m; renderCategory(); });
+
+      const capEl = document.getElementById('capacityPills');
+      capEl.innerHTML = '';
+      ['ALL', ...cat.capacities].forEach(cap => {
+        const btn = document.createElement('button');
+        btn.className = 'pill dark-active' + (state.cap === cap ? ' active' : '');
+        btn.textContent = cap === 'ALL' ? '全部容量' : cap;
+        btn.onclick = () => { state.cap = cap; renderCategory(); };
+        capEl.appendChild(btn);
+      });
+
+      const currEl = document.getElementById('currencyModePills');
+      currEl.innerHTML = '';
+      [{ val: true, label: '當地原幣 + 新台幣換算' }, { val: false, label: '僅顯示當地原幣' }].forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'pill' + (state.showTwd === opt.val ? ' active' : '');
+        btn.textContent = opt.label;
+        btn.onclick = () => { state.showTwd = opt.val; renderCategory(); };
+        currEl.appendChild(btn);
+      });
+
+      const items = state.products.filter(p => p.cat === state.catId && (state.cap === 'ALL' || p.cap === state.cap));
+      document.getElementById('quoteListTitle').textContent = `報價清單（共 ${items.length} 筆）`;
+      const listEl = document.getElementById('quoteList');
+      listEl.innerHTML = '';
+
+      items.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'quote-card';
+        const liveTag = p.live_updated ? '<span class="live-badge">即時爬蟲</span>' : '';
+        if (state.market === 'ALL') {
+          const dCN = getLatest(p, 'CN'), dJP = getLatest(p, 'JP'), dUS = getLatest(p, 'US');
+          const minTwd = Math.min(dCN.twd, dJP.twd, dUS.twd);
+          const cells = [{ m: 'CN', d: dCN }, { m: 'JP', d: dJP }, { m: 'US', d: dUS }].map(x => `
+            <div class="compare-cell ${x.d.twd === minTwd ? 'lowest' : ''}">
+              ${x.d.twd === minTwd ? '<span class="lowest-tag">最低價</span>' : ''}
+              <div style="font-size:11px;color:var(--muted);">${MARKET_META[x.m].name}</div>
+              <div style="font-size:13px;font-weight:800;">${MARKET_META[x.m].sym}${fmtNum(x.d.cur, MARKET_META[x.m].curr)}</div>
+              ${state.showTwd ? `<div style="font-size:11px;color:var(--primary);font-weight:700;">NT$ ${fmtNum(x.d.twd, 'TWD')}</div>` : ''}
+            </div>
+          `).join('');
+          card.innerHTML = `
+            <div class="quote-head"><div><span class="cap-badge">${p.cap}</span>${liveTag}</div><span class="chg-badge chg-flat">三地比價</span></div>
+            <h3 class="quote-name">${p.name}</h3>
+            <p class="quote-spec">${p.spec}</p>
+            <div class="compare-grid">${cells}</div>
+            <div class="quote-foot"><span>已依最新匯率換算對比</span><span class="trend-link">查看近 30 天走勢 ›</span></div>
+          `;
+        } else {
+          const info = getLatest(p, state.market);
+          const meta = MARKET_META[state.market];
+          card.innerHTML = `
+            <div class="quote-head"><div><span class="cap-badge">${p.cap}</span>${liveTag}</div>${renderBadge(info.pct)}</div>
+            <h3 class="quote-name">${p.name}</h3>
+            <p class="quote-spec">${p.spec}</p>
+            <div class="price-box">
+              <div><span class="price-label">${meta.name}市場 (${meta.curr})</span><span class="price-main">${meta.sym}${fmtNum(info.cur, meta.curr)}</span></div>
+              ${state.showTwd ? `<div><span class="price-label" style="text-align:right;">新台幣參考價</span><span class="price-twd">NT$ ${fmtNum(info.twd, 'TWD')}</span></div>` : ''}
+            </div>
+            <div class="quote-foot"><span>來源：${p.source[state.market]}</span><span class="trend-link">查看近 30 天走勢 ›</span></div>
+          `;
+        }
+        card.onclick = () => {
+          state.trendProductId = p.id;
+          state.trendMarket = state.market;
+          state.expandHistory = false;
+          state.selectedDayIdx = Math.max(0, state.dates.length - 1);
+          state.view = 'trend';
+          render();
+          window.scrollTo(0, 0);
+        };
+        listEl.appendChild(card);
+      });
+    }
+
+    function renderTrend() {
+      const p = state.products.find(x => x.id === state.trendProductId);
+      if (!p) return;
+      document.getElementById('trendTitle').textContent = p.name;
+      document.getElementById('trendSub').textContent = `${p.cap} · ${p.spec}`;
+      renderMarketPills('trendMarketPills', state.trendMarket, m => { state.trendMarket = m; renderTrend(); });
+      drawChart(p);
+      renderTrendStatsAndTable(p);
+    }
+
+    function drawChart(p) {
+      const svg = document.getElementById('trendSvg');
+      const W = 360, H = 190, padL = 42, padR = 12, padT = 14, padB = 24;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const count = state.dates.length;
+      if (count < 2) return;
+
+      let series = state.trendMarket === 'ALL'
+        ? ['CN', 'JP', 'US'].map(m => ({ key: m, name: MARKET_META[m].name, color: MARKET_META[m].color, values: p.history[m].map(v => Math.round(v * state.rates[m])) }))
+        : [{ key: state.trendMarket, name: MARKET_META[state.trendMarket].name, color: MARKET_META[state.trendMarket].color, values: p.history[state.trendMarket] }];
+
+      const allVals = series.flatMap(s => s.values);
+      let minV = Math.min(...allVals), maxV = Math.max(...allVals);
+      if (minV === maxV) { minV *= 0.95; maxV *= 1.05; }
+      const margin = (maxV - minV) * 0.12;
+      minV -= margin; maxV += margin;
+
+      const xOf = i => padL + (i / (count - 1)) * plotW;
+      const yOf = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+
+      let html = '';
+      for (let g = 0; g <= 3; g++) {
+        const y = padT + (g / 3) * plotH;
+        const val = maxV - (g / 3) * (maxV - minV);
+        const label = val >= 1000 ? Math.round(val).toLocaleString() : val.toFixed(1);
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3" />`;
+        html += `<text x="${padL - 5}" y="${y + 4}" font-size="10" fill="#64748b" text-anchor="end">${label}</text>`;
+      }
+      [0, Math.floor(count / 3), Math.floor((count * 2) / 3), count - 1].forEach(i => {
+        const shortD = state.dates[i].slice(5);
+        html += `<text x="${xOf(i)}" y="${H - 6}" font-size="10" fill="#64748b" text-anchor="middle">${shortD}</text>`;
+      });
+
+      series.forEach(s => {
+        const pts = s.values.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+        if (series.length === 1) {
+          html += `<polygon points="${xOf(0)},${padT + plotH} ${pts} ${xOf(count - 1)},${padT + plotH}" fill="${s.color}" fill-opacity="0.10" />`;
+        }
+        html += `<polyline fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round" points="${pts}" />`;
+      });
+
+      const idx = Math.min(state.selectedDayIdx, count - 1);
+      const cx = xOf(idx);
+      html += `<line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="#0f172a" stroke-width="1" stroke-dasharray="3,2" />`;
+      series.forEach(s => {
+        html += `<circle cx="${cx}" cy="${yOf(s.values[idx])}" r="4.5" fill="#ffffff" stroke="${s.color}" stroke-width="2.5" />`;
+      });
+      svg.innerHTML = html;
+
+      document.getElementById('ttDate').textContent = state.dates[idx];
+      if (state.trendMarket === 'ALL') {
+        document.getElementById('ttValue').textContent = series.map(s => `${s.name} NT$${fmtNum(s.values[idx], 'TWD')}`).join(' · ');
+      } else {
+        const m = state.trendMarket, v = p.history[m][idx], twd = Math.round(v * state.rates[m]);
+        document.getElementById('ttValue').textContent = `${MARKET_META[m].sym}${fmtNum(v, MARKET_META[m].curr)} (NT$ ${fmtNum(twd, 'TWD')})`;
+      }
+      document.getElementById('chartLegend').innerHTML = series.map(s =>
+        `<span><span class="legend-dot" style="background:${s.color}"></span>${s.name}${state.trendMarket === 'ALL' ? ' (TWD)' : ` (${MARKET_META[s.key].curr})`}</span>`
+      ).join('');
+
+      const handlePointer = (clientX) => {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((clientX - rect.left) / rect.width) * W;
+        let i = Math.max(0, Math.min(count - 1, Math.round(((relX - padL) / plotW) * (count - 1))));
+        if (i !== state.selectedDayIdx) { state.selectedDayIdx = i; drawChart(p); }
+      };
+      svg.onpointerdown = e => handlePointer(e.clientX);
+      svg.onpointermove = e => { if (e.buttons > 0 || e.pointerType === 'touch') handlePointer(e.clientX); };
+    }
+
+    function renderTrendStatsAndTable(p) {
+      const m = state.trendMarket === 'ALL' ? 'CN' : state.trendMarket;
+      const arr = p.history[m], meta = MARKET_META[m];
+      const high = Math.max(...arr), low = Math.min(...arr);
+      const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+      const pct30 = arr[0] ? ((arr[arr.length - 1] - arr[0]) / arr[0]) * 100 : 0;
+
+      document.getElementById('trendStats').innerHTML = `
+        <div class="stat-box"><span class="stat-lbl">近 30 天最高 (${meta.name})</span><span class="stat-val">${meta.sym}${fmtNum(high, meta.curr)}</span></div>
+        <div class="stat-box"><span class="stat-lbl">近 30 天最低 (${meta.name})</span><span class="stat-val">${meta.sym}${fmtNum(low, meta.curr)}</span></div>
+        <div class="stat-box"><span class="stat-lbl">30 天均價</span><span class="stat-val">${meta.sym}${fmtNum(avg, meta.curr)}</span></div>
+        <div class="stat-box"><span class="stat-lbl">30 天區間漲跌</span><span class="stat-val" style="color:${pct30 >= 0 ? 'var(--up)' : 'var(--down)'}">${pct30 >= 0 ? '+' : ''}${pct30.toFixed(1)}%</span></div>
+      `;
+
+      document.getElementById('thPrice').textContent = `${meta.name} (${meta.curr})`;
+      const tbody = document.getElementById('histTableBody');
+      tbody.innerHTML = '';
+      const limit = state.expandHistory ? arr.length : Math.min(7, arr.length);
+      for (let k = 0; k < limit; k++) {
+        const idx = arr.length - 1 - k;
+        const val = arr[idx], prev = idx > 0 ? arr[idx - 1] : val;
+        const pct = prev ? ((val - prev) / prev) * 100 : 0;
+        const twd = Math.round(val * state.rates[m]);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${state.dates[idx]}</td>
+          <td style="font-weight:700;">${meta.sym}${fmtNum(val, meta.curr)}</td>
+          <td style="color:var(--primary);">NT$ ${fmtNum(twd, 'TWD')}</td>
+          <td style="color:${pct > 0.05 ? 'var(--up)' : (pct < -0.05 ? 'var(--down)' : 'var(--muted)')};font-weight:700;">${pct > 0 ? '+' : ''}${pct.toFixed(1)}%</td>
+        `;
+        tbody.appendChild(tr);
+      }
+      document.getElementById('btnToggleHistory').textContent = state.expandHistory ? '收合為最近 7 天紀錄' : '展開全部 30 天紀錄';
+    }
+
+    function render() {
+      document.getElementById('viewHome').classList.toggle('hidden', state.view !== 'home');
+      document.getElementById('viewCategory').classList.toggle('hidden', state.view !== 'category');
+      document.getElementById('viewTrend').classList.toggle('hidden', state.view !== 'trend');
+      if (state.view === 'home') renderHome();
+      if (state.view === 'category') renderCategory();
+      if (state.view === 'trend') renderTrend();
+    }
+
+    function setupPwaIcon() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, '#0f172a'); grad.addColorStop(1, '#1d4ed8');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 22; ctx.strokeRect(126, 126, 260, 260);
+      ctx.fillStyle = '#38bdf8';
+      for (let i = 0; i < 4; i++) {
+        const pos = 166 + i * 60;
+        ctx.fillRect(pos - 9, 76, 18, 42); ctx.fillRect(pos - 9, 394, 18, 42);
+        ctx.fillRect(76, pos - 9, 42, 18); ctx.fillRect(394, pos - 9, 42, 18);
+      }
+      ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 24; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(175, 315); ctx.lineTo(235, 255); ctx.lineTo(280, 285); ctx.lineTo(340, 200); ctx.stroke();
+
+      const dataUrl = c.toDataURL('image/png');
+      document.getElementById('apple-icon').href = dataUrl;
+      document.getElementById('favicon').href = dataUrl;
+      document.getElementById('modalIconImg').src = dataUrl;
+
+      const manifest = {
+        name: '全球硬體報價追蹤', short_name: '硬體報價', start_url: '.',
+        display: 'standalone', background_color: '#f1f5f9', theme_color: '#0f172a',
+        icons: [{ src: dataUrl, sizes: '512x512', type: 'image/png' }]
+      };
+      document.getElementById('manifest-link').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+    }
+
+    document.getElementById('btnBackHome').onclick = () => { state.view = 'home'; render(); };
+    document.getElementById('btnBackCategory').onclick = () => { state.view = 'category'; render(); };
+    document.getElementById('btnRefresh').onclick = loadCloudData;
+    document.getElementById('btnToggleHistory').onclick = () => { state.expandHistory = !state.expandHistory; renderTrend(); };
+    const modal = document.getElementById('installModal');
+    document.getElementById('btnInstall').onclick = () => modal.classList.add('open');
+    document.getElementById('btnCloseModal').onclick = () => modal.classList.remove('open');
+    document.getElementById('btnModalOk').onclick = () => modal.classList.remove('open');
+    modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
+
+    setupPwaIcon();
+    loadCloudData();
+  </script>
+</body>
+</html>
