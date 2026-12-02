@@ -209,10 +209,6 @@
       <div id="statusBanner" class="status-banner hidden"></div>
 
       <section id="viewHome">
-        <div class="panel">
-          <label class="field-label">選擇目標市場</label>
-          <div class="pill-row" id="homeMarketPills"></div>
-        </div>
         <div class="panel" style="padding: 12px 14px;">
           <label class="field-label">選擇產品類別（點擊進入專屬報價）</label>
           <div class="category-grid" id="categoryGrid"></div>
@@ -413,7 +409,6 @@
     }
 
     function renderHome() {
-      renderMarketPills('homeMarketPills', state.market, m => { state.market = m; renderHome(); });
       const grid = document.getElementById('categoryGrid');
       grid.innerHTML = '';
       CATEGORIES.forEach(c => {
