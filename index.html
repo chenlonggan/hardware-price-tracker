@@ -47,20 +47,12 @@
       padding-bottom: 32px;
     }
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--dark);
-      color: #ffffff;
+      position: sticky; top: 0; z-index: 30;
+      background: var(--dark); color: #ffffff;
       padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
     }
-    .topbar-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-icon {
       width: 34px; height: 34px; border-radius: 9px;
@@ -71,11 +63,8 @@
     .brand-sub { font-size: 11px; color: #94a3b8; margin: 0; }
     .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .btn-top {
-      border: 1px solid rgba(255,255,255,0.2);
-      background: rgba(255,255,255,0.1);
-      color: #ffffff;
-      font-size: 12px; font-weight: 600;
-      padding: 6px 10px; border-radius: 8px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.1);
+      color: #ffffff; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer;
     }
     .btn-top.primary { background: #2563eb; border-color: #3b82f6; }
     .btn-top:active { transform: scale(0.97); }
@@ -91,7 +80,7 @@
       border-radius: 14px; padding: 14px; margin-bottom: 12px;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    .field-label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px; }
+    .field-label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 10px; }
     .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill {
       flex: 1 1 auto; min-width: 70px; text-align: center;
@@ -100,6 +89,16 @@
     }
     .pill.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
     .pill.dark-active.active { background: var(--dark); border-color: var(--dark); color: #ffffff; }
+    .group-list { display: flex; flex-direction: column; gap: 10px; }
+    .group-card {
+      width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 15px 16px; text-align: left; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .group-card:active { transform: scale(0.985); border-color: var(--primary); background: #f8fafc; }
+    .group-info { min-width: 0; }
+    .group-arrow { font-size: 18px; font-weight: 800; color: var(--primary); flex-shrink: 0; }
     .category-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .cat-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -110,19 +109,19 @@
     .cat-tag {
       display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
       border-radius: 999px; background: var(--primary-light); color: var(--primary);
-      margin-bottom: 8px; width: fit-content;
+      margin-bottom: 6px; width: fit-content;
     }
     .cat-title { font-size: 16px; font-weight: 800; color: var(--text); margin: 0 0 4px; }
-    .cat-desc { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+    .cat-desc { font-size: 12px; color: var(--muted); margin: 0; }
     .cat-foot {
       display: flex; justify-content: space-between; align-items: center;
       font-size: 11px; color: var(--primary); font-weight: 700;
-      border-top: 1px solid #f1f5f9; padding-top: 8px;
+      border-top: 1px solid #f1f5f9; padding-top: 8px; margin-top: 10px;
     }
     .back-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
     .btn-back {
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
-      border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+      border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0;
     }
     .section-title { font-size: 15px; font-weight: 800; margin: 0 0 10px; }
     .quote-card {
@@ -208,16 +207,33 @@
     <main class="container">
       <div id="statusBanner" class="status-banner hidden"></div>
 
-      <section id="viewHome">
+      <!-- 第一層：五大產品主分類 -->
+      <section id="viewGroups">
         <div class="panel" style="padding: 12px 14px;">
-          <label class="field-label">選擇產品類別（點擊進入專屬報價）</label>
+          <label class="field-label">請選擇產品主分類</label>
+          <div class="group-list" id="groupList"></div>
+        </div>
+      </section>
+
+      <!-- 第二層：子分類（例如 NAND 晶片記憶體底下的細項） -->
+      <section id="viewSubGroups" class="hidden">
+        <div class="back-bar">
+          <button class="btn-back" id="btnBackToGroups">← 返回主分類</button>
+          <div>
+            <div style="font-size:16px;font-weight:800;" id="subGroupTitle"></div>
+            <div style="font-size:11px;color:var(--muted);" id="subGroupDesc"></div>
+          </div>
+        </div>
+        <div class="panel" style="padding: 12px 14px;">
+          <label class="field-label">選擇子產品類別（點擊進入專屬報價）</label>
           <div class="category-grid" id="categoryGrid"></div>
         </div>
       </section>
 
+      <!-- 第三層：產品報價清單 -->
       <section id="viewCategory" class="hidden">
         <div class="back-bar">
-          <button class="btn-back" id="btnBackHome">← 返回總覽</button>
+          <button class="btn-back" id="btnBackFromCat">← 返回</button>
           <div>
             <div style="font-size:16px;font-weight:800;" id="catPageTitle"></div>
             <div style="font-size:11px;color:var(--muted);" id="catPageSub"></div>
@@ -239,6 +255,7 @@
         <div id="quoteList"></div>
       </section>
 
+      <!-- 第四層：近 30 天每日走勢 -->
       <section id="viewTrend" class="hidden">
         <div class="back-bar">
           <button class="btn-back" id="btnBackCategory">← 返回清單</button>
@@ -325,19 +342,30 @@
       ALL: { name: '三地對比', curr: 'TWD', sym: 'NT$', color: '#0f172a' }
     };
 
+    const GROUPS = [
+      { id: 'nand_group', name: 'NAND 晶片記憶體', tag: '非揮發性儲存', desc: '包含 NAND Wafer、UFS、eMMC、SSD', subCats: ['nand', 'ufs', 'emmc', 'ssd'] },
+      { id: 'nor_group', name: 'NOR 晶片記憶體', tag: '程式碼儲存', desc: 'SPI NOR Flash 與車規級高可靠度晶片', subCats: ['nor'] },
+      { id: 'dram_group', name: 'DRAM', tag: '動態記憶體', desc: 'DDR4 / DDR5 記憶體顆粒與消費級模組', subCats: ['dram'] },
+      { id: 'sram_group', name: 'SRAM', tag: '靜態記憶體', desc: '高速快取與低功耗工控級靜態記憶體', subCats: ['sram'] },
+      { id: 'gpu_group', name: '顯示卡 GPU', tag: '終端硬體', desc: '主流與旗艦獨立顯示卡市場行情', subCats: ['gpu'] }
+    ];
+
     const CATEGORIES = [
       { id: 'nand', name: 'NAND Wafer', tag: '上游晶圓', desc: 'TLC / QLC 晶圓現貨報價', capacities: ['256Gb', '512Gb', '1Tb'] },
       { id: 'ufs', name: 'UFS', tag: '行動儲存', desc: 'UFS 3.1 / 4.0 嵌入式閃存', capacities: ['128GB', '256GB', '512GB', '1TB'] },
       { id: 'emmc', name: 'eMMC', tag: '工控儲存', desc: 'eMMC 5.1 嵌入式模組', capacities: ['32GB', '64GB', '128GB'] },
       { id: 'ssd', name: 'SSD', tag: '固態硬碟', desc: 'PCIe Gen4 / Gen5 消費級', capacities: ['512GB', '1TB', '2TB', '4TB'] },
-      { id: 'dram', name: 'DRAM', tag: '記憶體', desc: 'DDR4 / DDR5 顆粒與模組', capacities: ['16GB', '32GB', '64GB'] },
+      { id: 'nor', name: 'NOR 晶片記憶體', tag: '程式碼儲存', desc: 'SPI NOR Flash 與車規級晶片', capacities: ['64Mb', '128Mb', '256Mb', '512Mb'] },
+      { id: 'dram', name: 'DRAM', tag: '動態記憶體', desc: 'DDR4 / DDR5 顆粒與模組', capacities: ['16GB', '32GB', '64GB'] },
+      { id: 'sram', name: 'SRAM', tag: '靜態記憶體', desc: '低功耗與高速工控級 SRAM', capacities: ['4Mb', '16Mb', '32Mb', '64Mb'] },
       { id: 'gpu', name: '顯示卡 GPU', tag: '終端硬體', desc: '主流與旗艦獨立顯示卡', capacities: ['8GB', '12GB', '16GB', '24GB'] }
     ];
 
     const state = {
-      view: 'home',
-      market: 'CN',
+      view: 'groups',
+      groupId: 'nand_group',
       catId: 'nand',
+      market: 'CN',
       cap: 'ALL',
       showTwd: true,
       trendProductId: null,
@@ -408,10 +436,45 @@
       });
     }
 
-    function renderHome() {
+    function renderGroups() {
+      const list = document.getElementById('groupList');
+      list.innerHTML = '';
+      GROUPS.forEach(g => {
+        const count = state.products.filter(p => g.subCats.includes(p.cat)).length;
+        const card = document.createElement('button');
+        card.className = 'group-card';
+        card.innerHTML = `
+          <div class="group-info">
+            <span class="cat-tag">${g.tag} · ${count} 項規格</span>
+            <h3 class="cat-title">${g.name}</h3>
+            <p class="cat-desc">${g.desc}</p>
+          </div>
+          <span class="group-arrow">›</span>
+        `;
+        card.onclick = () => {
+          state.groupId = g.id;
+          if (g.subCats.length > 1) {
+            state.view = 'subgroups';
+          } else {
+            state.catId = g.subCats[0];
+            state.cap = 'ALL';
+            state.view = 'category';
+          }
+          render();
+          window.scrollTo(0, 0);
+        };
+        list.appendChild(card);
+      });
+    }
+
+    function renderSubGroups() {
+      const g = GROUPS.find(x => x.id === state.groupId);
+      document.getElementById('subGroupTitle').textContent = g.name;
+      document.getElementById('subGroupDesc').textContent = g.desc;
       const grid = document.getElementById('categoryGrid');
       grid.innerHTML = '';
-      CATEGORIES.forEach(c => {
+      g.subCats.forEach(catId => {
+        const c = CATEGORIES.find(x => x.id === catId);
         const count = state.products.filter(p => p.cat === c.id).length;
         const card = document.createElement('button');
         card.className = 'cat-card';
@@ -423,13 +486,21 @@
           </div>
           <div class="cat-foot"><span>${count} 項規格</span><span>查看報價 ›</span></div>
         `;
-        card.onclick = () => { state.catId = c.id; state.cap = 'ALL'; state.view = 'category'; render(); window.scrollTo(0, 0); };
+        card.onclick = () => {
+          state.catId = c.id;
+          state.cap = 'ALL';
+          state.view = 'category';
+          render();
+          window.scrollTo(0, 0);
+        };
         grid.appendChild(card);
       });
     }
 
     function renderCategory() {
+      const g = GROUPS.find(x => x.id === state.groupId);
       const cat = CATEGORIES.find(c => c.id === state.catId);
+      document.getElementById('btnBackFromCat').textContent = g.subCats.length > 1 ? `← 返回 ${g.name.split(' ')[0]}` : '← 返回主分類';
       document.getElementById('catPageTitle').textContent = cat.name;
       document.getElementById('catPageSub').textContent = cat.desc;
       renderMarketPills('catMarketPills', state.market, m => { state.market = m; renderCategory(); });
@@ -458,6 +529,11 @@
       document.getElementById('quoteListTitle').textContent = `報價清單（共 ${items.length} 筆）`;
       const listEl = document.getElementById('quoteList');
       listEl.innerHTML = '';
+
+      if (items.length === 0) {
+        listEl.innerHTML = '<div class="panel" style="text-align:center;color:var(--muted);font-size:13px;">尚無此分類資料，請確認已在 GitHub Actions 手動執行一次更新。</div>';
+        return;
+      }
 
       items.forEach(p => {
         const card = document.createElement('div');
@@ -624,10 +700,12 @@
     }
 
     function render() {
-      document.getElementById('viewHome').classList.toggle('hidden', state.view !== 'home');
+      document.getElementById('viewGroups').classList.toggle('hidden', state.view !== 'groups');
+      document.getElementById('viewSubGroups').classList.toggle('hidden', state.view !== 'subgroups');
       document.getElementById('viewCategory').classList.toggle('hidden', state.view !== 'category');
       document.getElementById('viewTrend').classList.toggle('hidden', state.view !== 'trend');
-      if (state.view === 'home') renderHome();
+      if (state.view === 'groups') renderGroups();
+      if (state.view === 'subgroups') renderSubGroups();
       if (state.view === 'category') renderCategory();
       if (state.view === 'trend') renderTrend();
     }
@@ -662,7 +740,12 @@
       document.getElementById('manifest-link').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
     }
 
-    document.getElementById('btnBackHome').onclick = () => { state.view = 'home'; render(); };
+    document.getElementById('btnBackToGroups').onclick = () => { state.view = 'groups'; render(); };
+    document.getElementById('btnBackFromCat').onclick = () => {
+      const g = GROUPS.find(x => x.id === state.groupId);
+      state.view = g && g.subCats.length > 1 ? 'subgroups' : 'groups';
+      render();
+    };
     document.getElementById('btnBackCategory').onclick = () => { state.view = 'category'; render(); };
     document.getElementById('btnRefresh').onclick = loadCloudData;
     document.getElementById('btnToggleHistory').onclick = () => { state.expandHistory = !state.expandHistory; renderTrend(); };
